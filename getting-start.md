@@ -256,14 +256,40 @@ public void Start(){
 ```
 
 Since every node in a run would resolve its dependency on its own.It will be expensive to run in a large scale graph.
-So you call set the runtime graph to cache mode to speed up the run
+So you can set the runtime graph to cache mode to speed up the run ,in this mode,output data will only acquired once and cached in runtime graph.the next time the runtime node access to the output data in this run,it will fetch the cache instead.
+Note the cache don't share between two run right now.
+
+Make sure you use this feature in a graph that output data of a node won't be changed during a run.
+
 
 ```c#
 public RuntimeGraph _graph;
 public void Start(){
-    //Run hello nodes , every node will automatically resolve its dependency and run.the nodes in the dependency path will also  be processed to generate outputs
+    //To enable a cached run ,set this variable to true.
      _graph.RunNodesOfType<HelloNode>(true);
 
+}
+```
+
+Nodes run at default order.if you want a specified running order. fetch the  nodes and sort it.
+```c#
+public RuntimeGraph _graph;
+public void Start(){
+    nodes = _graph.GetRuntimeNodesOfType<HelloNode>();
+    nodes.Sort(/* Some sort method here */)
+
+    //The RunNodes method accept a list of RuntimeNode,however,these runtime node must be already contained in the graph
+    _graph.RunNodes(nodes);
+}
+```
+
+
+And further more,the runtime graph have an already topologically sorted cache.if you have no special need.you can traverse all nodes in a topological order.
+
+```c#
+public RuntimeGraph _graph;
+public void Start(){
+    _graph.TraverseAll();
 }
 ```
 
